@@ -1,0 +1,226 @@
+/* Ledger Window.
+   No hue in the chrome: ink and two greys carry everything, and the one accent (sage) lands only
+   on the main data element — the largest segment of the composition bar and its legend mark.
+   Grid arithmetic: canvas 1152 = 2 x 568 + 16 gutter. */
+
+:root[data-theme="dark"] {
+  --ground: #1c1c1c;
+  --surface: #262626;
+  --raised: #2f2f2f;
+  --active: #333333;
+  --border: #363636;
+  --rule: #303030;
+  --control: #4a4a4a;
+
+  --text: #f1f1ef;
+  --muted: #b4b4b4;
+  --faint: #949494;
+
+  --accent: #8fa68e;
+  --primary: #f1f1ef;
+  --primary-ink: #1c1c1c;
+
+  --positive: #8fa68e;          /* the accent is green, so it is also the positive signal (§9.3) */
+  --negative: #e5566f;
+
+  --chart-1: #8fa68e;
+  --chart-muted: #4e4e4e;
+  --grid: #303030;
+  --axis-ink: var(--faint);
+
+  --font: "Switzer", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --fs-title: 24px;
+  --fs-section: 16px;
+  --fs-body: 14px;
+  --fs-small: 13px;   /* labels, sublines and headers read at 13 */
+  --fs-meta: 12px;    /* the freshness stamp and the chain pill only */
+
+  --pad: 24px;
+  --gap: 16px;
+  --card-pad: 20px;
+  --radius-card: 8px;
+  --radius-control: 6px;
+  --control-height: 36px;
+  --row-height: 48px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* figures in a mono, as this style's face: money and counts read as a ledger's columns */
+.num, .answer, .native-value, table td.num, table th.num, .compbar-pct, .dust-n {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+a { color: inherit; }
+h1, h2 { margin: 0; font-weight: 500; letter-spacing: -0.02em; }
+
+/* ---------- shell: no sidebar, a 48px bar over the centred column ---------- */
+.topbar { height: 48px; background: var(--ground); position: sticky; top: 0; z-index: 10; }
+.topbar.is-stuck { border-bottom: 1px solid var(--border); }
+.topbar-in {
+  max-width: 1152px; margin: 0 auto; padding: 0 var(--pad);
+  height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 500; }
+.brand .mark { color: var(--accent); flex: none; }
+.topbar-links { display: flex; gap: 20px; }
+.topbar-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+.topbar-links a:hover { color: var(--text); }
+
+.canvas { max-width: 1152px; margin: 0 auto; padding: 36px var(--pad) 64px; }
+
+/* ---------- title row ---------- */
+.titlerow { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.titlerow-main { min-width: 0; }
+h1 { font-size: var(--fs-title); line-height: 1.2; }
+h1.is-address { font-family: var(--mono); font-size: 20px; letter-spacing: -0.02em; }
+.finding { margin: 6px 0 0; color: var(--muted); font-size: var(--fs-body); max-width: 68ch; }
+.titlerow-side { display: flex; align-items: center; gap: 10px; flex: none; }
+.stamp { color: var(--faint); font-size: var(--fs-meta); }
+
+.btn-primary, .btn-ghost, .linklike {
+  font: inherit; cursor: pointer; border-radius: var(--radius-control);
+  transition: background 150ms, color 150ms, border-color 150ms, transform 120ms;
+}
+.btn-primary {
+  height: var(--control-height); padding: 0 18px; border: 0;
+  background: var(--primary); color: var(--primary-ink); font-weight: 500;
+}
+.btn-primary:hover { background: #ffffff; }
+.btn-primary:active { transform: translateY(1px); }
+.btn-ghost {
+  height: 28px; padding: 0 10px; background: transparent;
+  border: 1px solid var(--control); color: var(--muted); font-size: var(--fs-small);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--text); }
+.linklike { background: none; border: 0; padding: 0; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.linklike:hover { color: var(--accent); }
+
+:where(a, button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- the lookup: the screen's one job, one click from the top ---------- */
+.lookup { margin: 24px 0 28px; }
+.lookup > label { display: block; font-size: var(--fs-body); font-weight: 500; margin-bottom: 8px; }
+.lookup-row { display: flex; gap: 8px; }
+.lookup-row input {
+  flex: 1 1 auto; min-width: 0; height: var(--control-height);
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--control); border-radius: var(--radius-control);
+  padding: 0 12px; font-family: var(--mono); font-size: var(--fs-body);
+}
+.lookup-row input::placeholder { color: var(--faint); font-family: var(--font); }
+.hint { margin: 8px 0 0; color: var(--faint); font-size: var(--fs-small); }
+.hint.examples { color: var(--muted); }
+#detect { color: var(--accent); }
+
+/* ---------- panels ---------- */
+.grid-2 { display: grid; grid-template-columns: 568px 568px; gap: var(--gap); margin-bottom: var(--gap); align-items: start; }
+/* row 1 is weighted: 372 + 16 + 764 = 1152, so the short value card reads as narrow, not as unfinished */
+.grid-2.grid-2--weighted { grid-template-columns: 372px 764px; }
+.complegend--split { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+@media (max-width: 1199px) { .complegend--split { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); min-width: 0; }
+.panel-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 16px var(--card-pad) 0;
+}
+.panel-head h2 { font-size: var(--fs-section); }
+.panel-note { color: var(--faint); font-size: var(--fs-small); }
+.panel-body { padding: 14px var(--card-pad) var(--card-pad); }
+.panel-body--flush { padding: 10px 0 0; }
+
+/* the answer figure: 32px, the largest number on the screen */
+.answer { margin: 0; font-size: 32px; line-height: 1.1; font-weight: 500; }
+.answer-sub { margin: 6px 0 0; color: var(--muted); font-size: var(--fs-body); }
+.native { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.native-label { color: var(--muted); }
+.native-value { font-size: 20px; }
+.chain-pill {
+  flex: none; font-size: var(--fs-meta); font-weight: 500; padding: 3px 8px; border-radius: 4px;
+  background: var(--raised); color: var(--muted); white-space: nowrap;
+}
+
+/* ---------- composition: one 100% stacked bar, 2px seams, the one hue on the largest part ---------- */
+.compbar { display: flex; height: 28px; border-radius: 4px; overflow: hidden; background: var(--raised); gap: 2px; }
+.compbar span { display: block; min-width: 2px; background: var(--chart-muted); }
+.compbar span:first-child { background: var(--accent); }
+.complegend { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 9px; }
+.complegend li { display: grid; grid-template-columns: 9px 1fr auto auto; align-items: center; gap: 10px; }
+.swatch { width: 9px; height: 9px; border-radius: 2px; background: var(--chart-muted); }
+.complegend li:first-child .swatch { background: var(--accent); }
+.comp-name { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comp-val { color: var(--muted); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.compbar-pct { color: var(--text); min-width: 52px; text-align: right; }
+
+/* ---------- tables: rules and alignment, no zebra, no header band ---------- */
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  font-size: var(--fs-small); font-weight: 400; color: var(--faint); text-align: left;
+  padding: 0 var(--card-pad) 10px; white-space: nowrap;
+}
+th.num, td.num { text-align: right; }
+tbody td { padding: 0 var(--card-pad); height: var(--row-height); border-top: 1px solid var(--rule); vertical-align: middle; }
+tbody tr:hover td { background: var(--raised); }
+.cell-empty { color: var(--muted); height: 72px; }
+.asset { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.asset-sym { font-weight: 500; }
+.asset-name { color: var(--faint); font-size: var(--fs-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stack { display: grid; gap: 1px; }
+.stack .sub { color: var(--faint); font-size: var(--fs-small); font-family: var(--font); }
+.dash { color: var(--faint); }
+.txid { font-family: var(--mono); }
+.dir { display: inline-block; min-width: 26px; color: var(--muted); font-size: var(--fs-small); }
+.fail { color: var(--negative); font-size: var(--fs-small); }
+
+/* the signature element: what the dust filter removed, and what it was worth */
+.dustline {
+  margin: 0; padding: 13px var(--card-pad); border-top: 1px solid var(--rule);
+  color: var(--muted); font-size: var(--fs-small);
+}
+.dust-n { color: var(--text); }
+
+.foot {
+  display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  margin-top: 28px; color: var(--faint); font-size: var(--fs-small);
+}
+.foot a { color: var(--muted); }
+
+/* a loading value is a flat grey bar at the real size of the value it replaces — no shimmer */
+.ld { display: inline-block; background: var(--raised); border-radius: 3px; height: 1em; vertical-align: -0.12em; }
+
+@media (max-width: 1199px) {
+  .grid-2, .grid-2.grid-2--weighted { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .grid-2, .grid-2.grid-2--weighted { grid-template-columns: minmax(0, 1fr); }
+  .canvas { padding: 24px 16px 48px; }
+  .topbar-in { padding: 0 16px; }
+  .topbar-links a:not(:last-child) { display: none; }
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .titlerow { flex-direction: column; gap: 12px; }
+  .lookup-row { flex-wrap: wrap; }
+  .lookup-row input { flex-basis: 100%; }
+  .lookup-row .btn-primary { width: 100%; }
+  h1.is-address { font-size: 16px; }
+  .answer { font-size: 28px; }
+  thead th, tbody td { padding-left: 16px; padding-right: 16px; }
+  .dustline { padding-left: 16px; padding-right: 16px; }
+  .asset-name { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; }
+}

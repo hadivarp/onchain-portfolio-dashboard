@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger Window — read any public wallet</title>
+<meta name="description" content="Paste an Ethereum or Solana address and read its balances, holdings and recent activity straight from public RPCs. No keys, no login, no server.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./" aria-label="Ledger Window, home">
+      <svg class="mark" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <rect x="0.75" y="0.75" width="16.5" height="16.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <rect x="4.5" y="4.5" width="9" height="9" fill="currentColor"/>
+      </svg>
+      <span>Ledger Window</span>
+    </a>
+    <nav class="topbar-links">
+      <a href="#holdings">Holdings</a>
+      <a href="#activity">Activity</a>
+      <a href="https://github.com/hadivarp/onchain-portfolio-dashboard">Source</a>
+    </nav>
+  </div>
+</header>
+
+<main class="canvas">
+
+  <div class="titlerow">
+    <div class="titlerow-main">
+      <h1 id="screen-title">Ledger Window</h1>
+      <p class="finding" id="finding">Paste a public Ethereum or Solana address to read what it holds.</p>
+    </div>
+    <div class="titlerow-side">
+      <span class="stamp" id="stamp">Not loaded</span>
+      <button class="btn-ghost" id="refresh" type="button">Refresh</button>
+    </div>
+  </div>
+
+  <form class="lookup" id="lookup">
+    <label for="addr">Address</label>
+    <div class="lookup-row">
+      <input id="addr" name="addr" type="text" spellcheck="false" autocomplete="off"
+             placeholder="0x… or a base58 Solana address" aria-describedby="chain-hint">
+      <button class="btn-primary" type="submit">Look up</button>
+    </div>
+    <p class="hint" id="chain-hint">Read-only. The address never leaves your browser except as a public RPC query. <span id="detect"></span></p>
+    <p class="hint examples">Try
+      <button type="button" class="linklike" data-addr="0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B">an Ethereum wallet</button>
+      or
+      <button type="button" class="linklike" data-addr="GThUX1Atko4tqhN2NaiTazWSeFWMuiUvfFnyJyUghFMJ">a Solana wallet</button>.
+    </p>
+  </form>
+
+  <div class="grid-2 grid-2--weighted">
+    <section class="panel" aria-labelledby="h-balance">
+      <div class="panel-head"><h2 id="h-balance">Portfolio value</h2><span class="chain-pill" id="chain-pill" hidden></span></div>
+      <div class="panel-body">
+        <p class="answer" id="total">—</p>
+        <p class="answer-sub" id="total-sub">No address loaded.</p>
+        <div class="native">
+          <span class="native-label" id="native-label">Native balance</span>
+          <span class="native-value num" id="native-value">—</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-comp">
+      <div class="panel-head"><h2 id="h-comp">What it is made of</h2><span class="panel-note" id="comp-note"></span></div>
+      <div class="panel-body">
+        <div class="compbar" id="compbar" role="img" aria-label="Portfolio composition by value"></div>
+        <ul class="complegend complegend--split" id="complegend"></ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <section class="panel" id="holdings" aria-labelledby="h-hold">
+      <div class="panel-head"><h2 id="h-hold">Holdings</h2><span class="panel-note" id="hold-count"></span></div>
+      <div class="panel-body panel-body--flush">
+        <table>
+          <thead><tr><th scope="col">Asset</th><th scope="col" class="num">Amount</th><th scope="col" class="num">Value</th></tr></thead>
+          <tbody id="holdings-body"><tr><td colspan="3" class="cell-empty">No address loaded.</td></tr></tbody>
+        </table>
+        <p class="dustline" id="dustline" hidden></p>
+      </div>
+    </section>
+
+    <section class="panel" id="activity" aria-labelledby="h-act">
+      <div class="panel-head"><h2 id="h-act">Recent activity</h2><span class="panel-note" id="act-note"></span></div>
+      <div class="panel-body panel-body--flush">
+        <table>
+          <thead><tr><th scope="col">Transaction</th><th scope="col" class="num">Value</th><th scope="col" class="num">When</th></tr></thead>
+          <tbody id="activity-body"><tr><td colspan="3" class="cell-empty">No address loaded.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span>Ledger Window reads public RPCs only: Blockscout for Ethereum, a public Solana RPC, CoinGecko for prices. It holds no keys and stores nothing.</span>
+    <span>Built by <a href="https://hadivarp.github.io/">Hadi</a></span>
+  </footer>
+</main>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
