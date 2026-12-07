@@ -212,6 +212,6 @@ tbody tr + tr th, tbody tr + tr td { border-top: 1px solid var(--sink); }
 /* ---------- the title block each demo page opens with ---------- */
 
 .demo-head { width: min(100% - var(--pad) * 2, 1152px); margin-inline: auto; padding: clamp(40px, 6vw, 72px) 0 clamp(26px, 3vw, 40px); }
-.demo-head h1 { font-size: clamp(1.625rem, 1.2rem + 1.3vw, 2rem); max-width: 24ch; margin-bottom: 14px; }
+.demo-head h1 { font-size: clamp(1.625rem, 1.2rem + 1.3vw, 2rem); max-width: 24ch; margin-bottom: 18px; line-height: 1.12; }
 .demo-head p { font-size: var(--step-body); line-height: 1.45; max-width: 58ch; color: var(--ink); }
 .demo-head .note { font-size: var(--step-small); color: var(--muted); max-width: 70ch; margin-top: 18px; }
