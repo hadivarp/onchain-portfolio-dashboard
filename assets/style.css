@@ -1,54 +1,12 @@
+:root,
+:root[data-theme="dark"] { color-scheme: light; }
+
 /* Ledger Window.
    No hue in the chrome: ink and two greys carry everything, and the one accent (sage) lands only
    on the main data element — the largest segment of the composition bar and its legend mark.
    Grid arithmetic: canvas 1152 = 2 x 568 + 16 gutter. */
 
 :root,
-:root[data-theme="dark"] {
-  --ground: #1c1c1c;
-  --surface: #262626;
-  --raised: #2f2f2f;
-  --active: #333333;
-  --border: #363636;
-  --rule: #303030;
-  --control: #4a4a4a;
-
-  --text: #f1f1ef;
-  --muted: #b4b4b4;
-  --faint: #949494;
-
-  --accent: #8fa68e;
-  --primary: #f1f1ef;
-  --primary-ink: #1c1c1c;
-
-  --positive: #8fa68e;          /* the accent is green, so it is also the positive signal (§9.3) */
-  --negative: #e5566f;
-
-  --chart-1: #8fa68e;
-  --chart-muted: #4e4e4e;
-  --grid: #303030;
-  --axis-ink: var(--faint);
-
-  --font: "Switzer", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  --fs-title: 24px;
-  --fs-section: 16px;
-  --fs-body: 14px;
-  --fs-small: 13px;   /* labels, sublines and headers read at 13 */
-  --fs-meta: 12px;    /* the freshness stamp and the chain pill only */
-  --fs-brand: clamp(14px, 0.6vw + 12.1px, 16px);   /* wordmark and nav move together */
-  --fs-navlink: clamp(13px, 0.45vw + 11.6px, 14px);
-
-  --pad: 24px;
-  --gap: 16px;
-  --card-pad: 20px;
-  --radius-card: 8px;
-  --radius-control: 6px;
-  --control-height: 36px;
-  --topbar-h: 48px;
-  --row-height: 48px;
-}
 
 * { box-sizing: border-box; }
 
@@ -280,3 +238,18 @@ tbody tr:hover td { background: var(--raised); }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0.01ms !important; }
 }
+
+/* ---------- the shared page chrome, over the app's own interface ---------- */
+.screen-title { font-size: var(--step-lead); font-weight: 400; letter-spacing: -0.02em; }
+.topbar { background: var(--bg); border-bottom-color: transparent; }
+.canvas { padding-top: 8px; }
+.foot { color: var(--muted); }
+/* running text on these pages is read, not scanned: it takes the body step */
+.canvas > p, .lookup-note, .foot, .demo-head p, .intro, .lede { font-size: var(--step-body); }
+@media (max-width: 720px) { .demo-head { padding-top: clamp(30px, 7vw, 48px); } }
+/* two panels in a row end level */
+.grid-2 { align-items: stretch; }
+.grid-2 > .panel { height: 100%; }
+/* the composition bar's loading state left a blank band inside its card */
+.compbar { min-height: 20px; }
+.complegend { min-height: 0; }

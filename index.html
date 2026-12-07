@@ -11,9 +11,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+
+<div class="demo-return">
+  <div class="demo-return-in">
+    <span class="who">A demonstration project by Hadi, backend and fraud detection engineer</span>
+    <a href="https://hadivarp.github.io/">Back to the portfolio</a>
+  </div>
+</div>
+
+<div class="demo-head">
+  <h1>Ledger Window</h1>
+  <p>Paste a public Ethereum or Solana address and read its balances, holdings and recent activity straight from public RPCs.</p>
+  <p class="note">Read-only, and the address never leaves the browser except as a public RPC query. It holds no keys, has no accounts and no server of mine sits in the path. Built as a demonstration of reading live chain data in the browser.</p>
+</div>
 
 <header class="topbar">
   <div class="topbar-in">
@@ -36,7 +50,7 @@
 
   <div class="titlerow">
     <div class="titlerow-main">
-      <h1 id="screen-title">Ledger Window</h1>
+      <h2 id="screen-title" class="screen-title">Read any public wallet</h2>
       <p class="finding" id="finding">Paste a public Ethereum or Solana address to read what it holds.</p>
     </div>
     <div class="titlerow-side">
@@ -61,7 +75,7 @@
   </form>
 
   <div class="grid-2 grid-2--weighted">
-    <section class="panel" aria-labelledby="h-balance">
+    <section class="panel" data-ui aria-labelledby="h-balance">
       <div class="panel-head"><h2 id="h-balance">Portfolio value</h2><span class="chain-pill" id="chain-pill" hidden></span></div>
       <div class="panel-body">
         <p class="answer" id="total">—</p>
@@ -73,7 +87,7 @@
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="h-comp">
+    <section class="panel" data-ui aria-labelledby="h-comp">
       <div class="panel-head"><h2 id="h-comp">What it is made of</h2><span class="panel-note" id="comp-note"></span></div>
       <div class="panel-body">
         <div class="compbar" id="compbar" role="img" aria-label="Portfolio composition by value"></div>
@@ -83,7 +97,7 @@
   </div>
 
   <div class="grid-2">
-    <section class="panel" id="holdings" aria-labelledby="h-hold">
+    <section class="panel" data-ui id="holdings" aria-labelledby="h-hold">
       <div class="panel-head"><h2 id="h-hold">Holdings</h2><span class="panel-note" id="hold-count"></span></div>
       <div class="panel-body panel-body--flush">
         <table>
@@ -94,7 +108,7 @@
       </div>
     </section>
 
-    <section class="panel" id="activity" aria-labelledby="h-act">
+    <section class="panel" data-ui id="activity" aria-labelledby="h-act">
       <div class="panel-head"><h2 id="h-act">Recent activity</h2><span class="panel-note" id="act-note"></span></div>
       <div class="panel-body panel-body--flush">
         <table>
