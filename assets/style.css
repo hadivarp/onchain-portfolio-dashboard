@@ -3,6 +3,7 @@
    on the main data element — the largest segment of the composition bar and its legend mark.
    Grid arithmetic: canvas 1152 = 2 x 568 + 16 gutter. */
 
+:root,
 :root[data-theme="dark"] {
   --ground: #1c1c1c;
   --surface: #262626;
@@ -36,6 +37,8 @@
   --fs-body: 14px;
   --fs-small: 13px;   /* labels, sublines and headers read at 13 */
   --fs-meta: 12px;    /* the freshness stamp and the chain pill only */
+  --fs-brand: clamp(14px, 0.6vw + 12.1px, 16px);   /* wordmark and nav move together */
+  --fs-navlink: clamp(13px, 0.45vw + 11.6px, 14px);
 
   --pad: 24px;
   --gap: 16px;
@@ -43,6 +46,7 @@
   --radius-card: 8px;
   --radius-control: 6px;
   --control-height: 36px;
+  --topbar-h: 48px;
   --row-height: 48px;
 }
 
@@ -69,17 +73,66 @@ a { color: inherit; }
 h1, h2 { margin: 0; font-weight: 500; letter-spacing: -0.02em; }
 
 /* ---------- shell: no sidebar, a 48px bar over the centred column ---------- */
-.topbar { height: 48px; background: var(--ground); position: sticky; top: 0; z-index: 10; }
-.topbar.is-stuck { border-bottom: 1px solid var(--border); }
+
+/* The literal is the fallback, not the preference: if the custom property ever
+   fails to resolve the bar must still be opaque, because a sticky bar with no
+   background lets the column scroll through the wordmark. */
+.topbar {
+  height: var(--topbar-h);
+  background: #1c1c1c;
+  background: var(--ground, #1c1c1c);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  isolation: isolate;
+  border-bottom: 1px solid transparent;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+/* Where it is supported, trade a little opacity for blur so the bar reads as
+   glass over the column rather than a lid on it. Anything that cannot blur
+   keeps the solid background above. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar {
+    background: color-mix(in srgb, var(--ground, #1c1c1c) 94%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+  }
+}
+
+/* The rule is always drawn; scrolling only deepens it. A border that appears
+   on a scroll handler is a border that is missing until the first scroll, and
+   missing entirely if the script does not run. */
+.topbar { border-bottom-color: color-mix(in srgb, var(--border, #363636) 55%, transparent); }
+.topbar.is-stuck {
+  border-bottom-color: var(--border, #363636);
+  box-shadow: 0 1px 12px rgb(0 0 0 / 0.28);
+}
+
 .topbar-in {
   max-width: 1152px; margin: 0 auto; padding: 0 var(--pad);
-  height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  height: var(--topbar-h); display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
-.brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 500; }
-.brand .mark { color: var(--accent); flex: none; }
-.topbar-links { display: flex; gap: 20px; }
-.topbar-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+
+/* Wordmark and links are sized from one scale, so the bar keeps its
+   proportions instead of the title drifting against the nav as the viewport
+   changes. */
+.brand {
+  display: inline-flex; align-items: center; gap: 0.64em;
+  text-decoration: none; font-weight: 500;
+  font-size: var(--fs-brand);
+  letter-spacing: -0.01em;
+  min-width: 0;
+}
+.brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brand .mark { color: var(--accent); flex: none; width: 1.125em; height: 1.125em; }
+.topbar-links { display: flex; gap: clamp(14px, 1.6vw, 20px); flex: none; }
+.topbar-links a { color: var(--muted); text-decoration: none; font-weight: 500; font-size: var(--fs-navlink); }
 .topbar-links a:hover { color: var(--text); }
+
+/* An in-page link must not land under the bar. */
+html { scroll-padding-top: calc(var(--topbar-h) + 12px); }
+:target, .panel[id], [id^="h-"] { scroll-margin-top: calc(var(--topbar-h) + 12px); }
 
 .canvas { max-width: 1152px; margin: 0 auto; padding: 36px var(--pad) 64px; }
 
@@ -208,8 +261,11 @@ tbody tr:hover td { background: var(--raised); }
 @media (max-width: 860px) {
   .grid-2, .grid-2.grid-2--weighted { grid-template-columns: minmax(0, 1fr); }
   .canvas { padding: 24px 16px 48px; }
-  .topbar-in { padding: 0 16px; }
+  .topbar-in { padding: 0 16px; gap: 12px; }
+  /* Only Source survives the narrow bar, so the wordmark takes the room it
+     frees rather than leaving the bar lopsided. */
   .topbar-links a:not(:last-child) { display: none; }
+  .brand { flex: 1 1 auto; }
   .grid-2 { grid-template-columns: minmax(0, 1fr); }
   .titlerow { flex-direction: column; gap: 12px; }
   .lookup-row { flex-wrap: wrap; }
