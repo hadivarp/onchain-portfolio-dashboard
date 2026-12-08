@@ -401,6 +401,11 @@ let current = null;
 
 async function load(addrRaw) {
   const addr = (addrRaw || '').trim();
+  if (addr === '') {
+    $('finding').textContent = 'Paste a public Ethereum or Solana address to read what it holds.';
+    $('detect').textContent = '';
+    return;
+  }
   const chain = detectChain(addr);
   if (!chain) {
     $('finding').textContent = 'That is not an Ethereum (0x…) or Solana address.';
@@ -449,5 +454,9 @@ addEventListener('scroll', () => {
   document.querySelector('.topbar').classList.toggle('is-stuck', scrollY > 8);
 }, { passive: true });
 
-/* The page is never empty: it opens on a real wallet so the first screen shows the thing working. */
-load(location.hash.slice(1) || '0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B');
+/* The page is never empty: it opens on a real wallet so the first screen shows
+   the thing working. The hash is only an address when it looks like one; the
+   page's own section links (#holdings, #activity) must not be read as one. */
+const SAMPLE = '0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B';
+const fromHash = decodeURIComponent(location.hash.slice(1));
+load(detectChain(fromHash) ? fromHash : SAMPLE);
